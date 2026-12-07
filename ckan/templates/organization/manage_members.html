@@ -38,7 +38,7 @@
               <div class="btn-group pull-right">
                 {% if can_create_members %}
                   <a class="btn btn-default btn-sm" href="{{ h.url_for(group_type + '.member_new', id=group_dict.id, user=user_id) }}">
-                    <i class="fa fa-wrench" aria-hidden="true"></i> title="{{ _('Edit') }}"
+                    <i class="fa fa-wrench" aria-hidden="true"></i> {{ _('Edit') }}
                   </a>
                 {% endif %}
                 {% if can_delete_members %}

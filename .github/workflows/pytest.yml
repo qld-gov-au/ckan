@@ -116,7 +116,7 @@ jobs:
       matrix:
         split: ${{ fromJSON(needs.define-matrix.outputs.SPLIT_LIST) }}
     container:
-      image: python:3.10-bookworm
+      image: python:3.11-bookworm
 
     services:
       ckan-postgres:
@@ -338,16 +338,16 @@ jobs:
       contents: read
     container:
       # Needs to run on the same image the tests were run
-      image: python:3.10-bookworm
+      image: python:3.11-bookworm
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Cache pip
-        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ${{ env.PIP_CACHE_DIR }}
           key: ${{ runner.os }}-pip-${{ hashFiles('*requirements.txt') }}

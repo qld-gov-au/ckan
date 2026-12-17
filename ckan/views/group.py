@@ -130,7 +130,7 @@ def index(group_type: str, is_organization: bool) -> str:
 
     extra_vars["q"] = q
     extra_vars["sort_by_selected"] = sort_by
-    extra_vars["has_search_args"] = True if request.args else False
+    extra_vars["has_search_args"] = bool(request.args)
 
     # pass user info to context as needed to view private datasets of
     # orgs correctly
@@ -197,7 +197,7 @@ def index(group_type: str, is_organization: bool) -> str:
 def _read(id: Optional[str], limit: int, group_type: str) -> dict[str, Any]:
     u''' This is common code used by both read and bulk_process'''
     extra_vars: dict[str, Any] = {
-        u'has_search_args': True if request.args else False
+        u'has_search_args': bool(request.args)
     }
     context: Context = {
         u'user': current_user.name,

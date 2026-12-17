@@ -20,6 +20,14 @@ FileData: TypeAlias = fk.FileData
 
 log = logging.getLogger(__name__)
 
+# Uploads are user-controlled content served from the site's own origin. The
+# `sandbox` directive renders the document in an opaque origin, so any script
+# it runs cannot reach the session, the CSRF token or the DOM of the site.
+UNTRUSTED_CONTENT_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "sandbox allow-scripts allow-downloads",
+}
+
 
 def is_supported_type(content_type: str | None, supported: list[str]) -> bool:
     """Check whether content_type matches supported types.
@@ -101,10 +109,14 @@ class Reader(fk.Reader):
         if not self.storage.supports(Capability.STREAM):
             raise fk.exc.UnsupportedOperationError("stream", self)
 
+        # if caller was too lazy to set the size of the file, it remains 0 by
+        # default. In this case, fetch the real filesize and set content-length
+        # to display download progress
+        size = data.size or self.storage.size(data.location)
         return flask.Response(
             self.stream(data, extras),
             mimetype=data.content_type or None,
-            headers={"Content-length": str(data.size)},
+            headers={"Content-length": str(size)},
         )
 
 
@@ -333,6 +345,8 @@ class Storage(fk.Storage):
 
         if "location" in resp.headers:
             return resp
+
+        resp.headers.update(UNTRUSTED_CONTENT_HEADERS)
 
         if "content-type" not in resp.headers:
             resp.headers["content-type"] = data.content_type

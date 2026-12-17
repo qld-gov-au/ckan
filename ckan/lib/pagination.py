@@ -655,8 +655,11 @@ class Page(BasePage):
             extra_attributes: Optional[dict[str, Any]] = None):
         anchor = super(Page, self)._pagerlink(page, text)
         extra_attributes = extra_attributes or {"class": "page-item"}
-        if text in ['Previous', 'Next']:
-            extra_attributes['class'] = extra_attributes.get('class', '') + ' ' + text.lower()
+        if text in ('Previous', 'Next'):
+            if extra_attributes.get('class'):
+                extra_attributes['class'] += f' {text.lower()}'
+            else:
+                extra_attributes['class'] = text.lower()
         return str(tags.li(anchor, **extra_attributes))
 
     # Change 'current page' link from <span> to <li><a>
@@ -671,9 +674,21 @@ class Page(BasePage):
             svg.svg(
                 svg.path(
                     fill="currentColor",
-                    d="M352 256C352 238.3 366.3 224 384 224C401.7 224 416 238.3 416 256C416 273.7 401.7 288 384 288C366.3 288 352 273.7 352 256z"
-                      "M192 256C192 238.3 206.3 224 224 224C241.7 224 256 238.3 256 256C256 273.7 241.7 288 224 288C206.3 288 192 273.7 192 256z"
-                      "M96 256C96 273.7 81.67 288 64 288C46.33 288 32 273.7 32 256C32 238.3 46.33 224 64 224C81.67 224 96 238.3 96 256z"
+                    d="M352 256"
+                      "C352 238.3 366.3 224 384 224"
+                      "C401.7 224 416 238.3 416 256"
+                      "C416 273.7 401.7 288 384 288"
+                      "C366.3 288 352 273.7 352 256z"
+                      "M192 256"
+                      "C192 238.3 206.3 224 224 224"
+                      "C241.7 224 256 238.3 256 256"
+                      "C256 273.7 241.7 288 224 288"
+                      "C206.3 288 192 273.7 192 256z"
+                      "M96 256"
+                      "C96 273.7 81.67 288 64 288"
+                      "C46.33 288 32 273.7 32 256"
+                      "C32 238.3 46.33 224 64 224"
+                      "C81.67 224 96 238.3 96 256z"
                 ),
                 xmlns="http://www.w3.org/2000/svg",
                 viewBox="0 0 448 512",

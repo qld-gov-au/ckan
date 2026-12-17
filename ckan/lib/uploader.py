@@ -1,17 +1,22 @@
-# encoding: utf-8
 from __future__ import annotations
 
 import contextlib
 import flask
 import hashlib
 import os
-import datetime
+from datetime.datetime import now
 import logging
 import magic
 import mimetypes
 from pathlib import Path
 from typing import Any, IO, Optional, Union
 from urllib.parse import urlparse
+
+try:
+    from datetime import UTC
+except ImportError:
+    from datetime import timezone
+    UTC = timezone.utc  # noqa: UP017
 
 import file_keeper as fk
 from werkzeug.datastructures import FileStorage as FlaskFileStorage
@@ -74,8 +79,7 @@ def get_uploader(upload_to: str,
     return upload
 
 
-def get_resource_uploader(data_dict: dict[str, Any]
-                          ) -> PResourceUploader:
+def get_resource_uploader(data_dict: dict[str, Any]) -> PResourceUploader:
     '''Query IUploader plugins and return a resource uploader instance.'''
     upload = None
     for plugin in plugins.PluginImplementations(plugins.IUploader):
@@ -210,7 +214,7 @@ class Upload(object):
             if self.upload_field_storage.filename:
                 self.filename = self.upload_field_storage.filename
                 if not self.preserve_filename:
-                    self.filename = str(datetime.datetime.utcnow()) \
+                    self.filename = str(now(tz=UTC).replace(tzdata=None)) \
                         + self.filename
                 self.filename = munge.munge_filename_legacy(self.filename)
                 self.filepath = self._get_storage_path_for(self.filename)
@@ -393,7 +397,7 @@ class ResourceUpload(object):
             self.filename = munge.munge_filename(self.filename)
             resource['url'] = self.filename
             resource['url_type'] = 'upload'
-            resource['last_modified'] = datetime.datetime.utcnow()
+            resource['last_modified'] = now(tz=UTC).replace(tzdata=None)
             self.upload_file = upload_field_storage.stream
             assert self.upload_file is not None
             self.upload_file.seek(0, os.SEEK_END)
@@ -570,7 +574,7 @@ class FKUpload(object):
         if isinstance(self.upload_field_storage, FlaskFileStorage):
             if self.upload_field_storage.filename:
                 self.filename = self.upload_field_storage.filename
-                self.filename = str(datetime.datetime.utcnow()) + self.filename
+                self.filename = str(now(tz=UTC).replace(tzdata=None)) + self.filename
                 self.filename = munge.munge_filename_legacy(self.filename)
                 self.upload_file = files.make_upload(self.upload_field_storage)
 
@@ -670,7 +674,7 @@ class FKResourceUpload(object):
             self.filename = munge.munge_filename(self.upload_file.filename)
             resource['url'] = self.filename
             resource['url_type'] = 'upload'
-            resource['last_modified'] = datetime.datetime.utcnow()
+            resource['last_modified'] = now(tz=UTC).replace(tzdata=None)
 
             # check if the mimetype failed from guessing with the url
             if not self.mimetype and config_mimetype_guess == 'file_ext':

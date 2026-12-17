@@ -9,6 +9,37 @@ Changelog
 
 .. towncrier release notes start
 
+v.2.11.x 2026-xx-xx
+==================
+
+Major features
+--------------
+
+- Update to Interface IUploader, on get_uploader and get_resource_uploader,
+  new to include new method signature metadata() which can be utilised by
+  archiver and other plugins instead of trying on local disk directly
+- Add get API `resource_file_metadata_show` which takes resource ID and returns
+  { 'content_type': content_type, 'size': length, 'hash': hash } if found
+- Show "Displayed name" instead of "Full name"
+- Allow sysadmins to see user emails on profile pages
+- Allow the existence of deleted datasets to be hidden from unauthorised access
+  even if private datasets are revealed
+- Delete file on disk when resource is deleted
+- Provide 'Add resource' shortcut on dataset pages alongside 'Manage'
+- Allow search facets to be sorted by popularity or lexicographically
+- Use pretty pagination expander instead of dead link
+
+Bugfixes
+--------
+
+- Convert dict values into strings before passing to Solr
+- Add '/dataset' fallback when generating URLs
+- Shorten the lock timeout on dropping datastore tables to avoid deadlocks
+- Add 'en_AU' locale to DataTables
+- Instruct bots not to index search result pages
+- Use 'h2' instead of 'h1' for subheadings
+- Ensure that search facet close buttons don't overlap with their counts
+
 v.2.11.8 2026-12-16
 ===================
 
@@ -25,7 +56,7 @@ Security fixes
 - `GHSA-4wqx-fh63-wx7x (CVE pending) <https://github.com/ckan/ckan/security/advisories/GHSA-4wqx-fh63-wx7x>`_: Datastore resource id enumeration
 - `GHSA-7m3v-8r5r-v852 (CVE pending) <https://github.com/ckan/ckan/security/advisories/GHSA-7m3v-8r5r-v852>`_: Password reset keys expiration
 - `GHSA-7p6v-5cmr-h4rr (CVE pending) <https://github.com/ckan/ckan/security/advisories/GHSA-7p6v-5cmr-h4rr>`_: Authorization bypass in CKAN `datastore_search_sql` via type-cast reference hiding
-- `GHSA-mq48-4fp8-3j4r (CVE pending) <https://github.com/ckan/ckan/security/advisories/GHSA-mq48-4fp8-3j4r>`_: XSS via uploaded resources 
+- `GHSA-mq48-4fp8-3j4r (CVE pending) <https://github.com/ckan/ckan/security/advisories/GHSA-mq48-4fp8-3j4r>`_: XSS via uploaded resources
 
 Bugfixes
 --------

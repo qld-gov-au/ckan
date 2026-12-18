@@ -1,5 +1,7 @@
 # encoding: utf-8
 
+import re
+
 import pytest
 from io import BytesIO
 from werkzeug.datastructures import FileStorage
@@ -95,6 +97,9 @@ class TestUpload(object):
                  u'name': u'test-group-upload'}
         group_upload = Upload(u'group')
         group_upload.update_data_dict(group, u'url', u'upload', u'clear_upload')
+        assert re.fullmatch(
+            r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}logo.png', group_upload.filename
+        ), f'Unexpected filename format: {group_upload.filename}'
         group_upload.upload()
         uploads_dir = tmpdir / u'storage' / u'uploads' / u'group'
         logo = uploads_dir.listdir()[0]
